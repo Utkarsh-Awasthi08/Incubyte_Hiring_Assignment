@@ -1,6 +1,7 @@
 import { Calendar, MapPin, Ticket, Users } from 'lucide-react';
 import React from 'react';
 import { EventItem } from '../types';
+import { formatDateTime, formatPrice } from '../utils/formatters';
 
 interface EventCardProps {
   event: EventItem;
@@ -12,23 +13,6 @@ const categoryBadgeStyles: Record<string, string> = {
   conference: 'bg-sky-50 text-sky-700 ring-sky-600/20',
   sports: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   theatre: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-};
-
-const formatDateTime = (isoDate: string): string => {
-  const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) return isoDate;
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date);
-};
-
-const formatPrice = (price: number): string => {
-  if (price === 0) return 'Free';
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
 };
 
 export const EventCard: React.FC<EventCardProps> = ({ event, onBook }) => {
@@ -66,7 +50,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onBook }) => {
           </span>
         </div>
 
-        <h3 className="text-lg font-bold tracking-tight text-slate-900 group-hover:text-indigo-700 transition-colors">
+        <h3 className="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-700">
           {event.name}
         </h3>
 

@@ -3,17 +3,21 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { extractApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/events.api';
 import { AlertBanner } from '../components/AlertBanner';
+import { BookingModal } from '../components/BookingModal';
 import { EventCard } from '../components/EventCard';
 import { Navbar } from '../components/Navbar';
 import { SearchFilterBar } from '../components/SearchFilterBar';
-import { EventItem, EventSearchParams } from '../types';
+import { useToast } from '../context/ToastContext';
+import { BookingItem, EventItem, EventSearchParams } from '../types';
+import { formatPrice } from '../utils/formatters';
 
 export const EventsPage: React.FC = () => {
+  const { showToast } = useToast();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isFiltered, setIsFiltered] = useState<boolean>(false);
+  const [activeFilters, setActiveFilters] = useState<EventSearchParams | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selectedNotice, setSelectedNotice] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
   const loadUpcomingEvents = useCallback(async () => {
     setIsLoading(true);
@@ -21,7 +25,7 @@ export const EventsPage: React.FC = () => {
     try {
       const data = await eventsApi.getUpcoming();
       setEvents(data);
-      setIsFiltered(false);
+      setActiveFilters(null);
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Failed to load upcoming events.'));
     } finally {
@@ -39,7 +43,7 @@ export const EventsPage: React.FC = () => {
     try {
       const data = await eventsApi.search(params);
       setEvents(data);
-      setIsFiltered(true);
+      setActiveFilters(params);
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Failed to search events.'));
     } finally {
@@ -47,11 +51,27 @@ export const EventsPage: React.FC = () => {
     }
   };
 
-  const handleBookClick = (event: EventItem) => {
-    setSelectedNotice(
-      `Selected "${event.name}" (${event.eventCode}) — ticket booking modal will be wired in Phase 5.`
-    );
+  const refreshEventsAfterBooking = async () => {
+    if (activeFilters) {
+      await handleSearch(activeFilters);
+    } else {
+      await loadUpcomingEvents();
+    }
   };
+
+  const handleBookingSuccess = async (booking: BookingItem) => {
+    const bookedEventName = selectedEvent?.name ?? booking.event?.name ?? 'event';
+    setSelectedEvent(null);
+    showToast(
+      `Booking confirmed for "${bookedEventName}" (${booking.tickets} ${
+        booking.tickets === 1 ? 'ticket' : 'tickets'
+      } · ${formatPrice(booking.totalPrice)})`,
+      'success'
+    );
+    await refreshEventsAfterBooking();
+  };
+
+  const isFiltered = activeFilters !== null;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -88,14 +108,6 @@ export const EventsPage: React.FC = () => {
           />
 
           {error && <AlertBanner variant="error" message={error} onDismiss={() => setError(null)} />}
-
-          {selectedNotice && (
-            <AlertBanner
-              variant="info"
-              message={selectedNotice}
-              onDismiss={() => setSelectedNotice(null)}
-            />
-          )}
 
           {isLoading ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
@@ -141,12 +153,19 @@ export const EventsPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {events.map((event) => (
-                <EventCard key={event.id} event={event} onBook={handleBookClick} />
+                <EventCard key={event.id} event={event} onBook={setSelectedEvent} />
               ))}
             </div>
           )}
         </div>
       </main>
+
+      <BookingModal
+        event={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
+        onSuccess={handleBookingSuccess}
+        onError={(message) => showToast(message, 'error')}
+      />
     </div>
   );
 };
