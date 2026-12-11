@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { Application } from 'express';
+import { errorHandler } from './middleware/error.middleware';
 import { createApiRouter } from './routes';
 
 export const createApp = (): Application => {
@@ -8,6 +9,7 @@ export const createApp = (): Application => {
   app.use(cors());
   app.use(express.json());
   app.use('/api', createApiRouter());
+  app.use(errorHandler);
 
   return app;
 };

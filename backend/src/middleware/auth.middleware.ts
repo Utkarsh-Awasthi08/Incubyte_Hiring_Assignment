@@ -3,6 +3,16 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { AuthUserPayload } from '../types/express';
 
+const BEARER_PREFIX = 'Bearer ';
+
+const extractBearerToken = (authHeader?: string): string | null => {
+  if (!authHeader || !authHeader.startsWith(BEARER_PREFIX)) {
+    return null;
+  }
+  const token = authHeader.slice(BEARER_PREFIX.length).trim();
+  return token.length > 0 ? token : null;
+};
+
 const isValidPayload = (payload: unknown): payload is AuthUserPayload => {
   if (typeof payload !== 'object' || payload === null) {
     return false;
@@ -17,13 +27,7 @@ const isValidPayload = (payload: unknown): payload is AuthUserPayload => {
 
 /** Verifies the Bearer JWT and attaches user identity to req.user. */
 export const authenticate = (req: Request, res: Response, next: NextFunction): void => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Authentication token is required' });
-    return;
-  }
-
-  const token = authHeader.slice('Bearer '.length).trim();
+  const token = extractBearerToken(req.headers.authorization);
   if (!token) {
     res.status(401).json({ error: 'Authentication token is required' });
     return;
