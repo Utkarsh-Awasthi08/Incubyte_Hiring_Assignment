@@ -45,6 +45,39 @@ export interface IEventRepository {
   delete(id: string): Promise<void>;
 }
 
+const buildEventWhereClause = (filters: EventSearchFilters): Prisma.EventWhereInput => {
+  const where: Prisma.EventWhereInput = {};
+
+  if (filters.startDate || filters.endDate) {
+    where.dateTime = {
+      ...(filters.startDate ? { gte: filters.startDate } : {}),
+      ...(filters.endDate ? { lte: filters.endDate } : {}),
+    };
+  }
+
+  if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+    where.ticketPrice = {
+      ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
+      ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
+    };
+  }
+
+  return where;
+};
+
+const matchesTextFilters = (event: EventRecord, filters: EventSearchFilters): boolean => {
+  if (filters.name && !event.name.toLowerCase().includes(filters.name.toLowerCase())) {
+    return false;
+  }
+  if (filters.venue && !event.venue.toLowerCase().includes(filters.venue.toLowerCase())) {
+    return false;
+  }
+  if (filters.category && event.category.toLowerCase() !== filters.category.toLowerCase()) {
+    return false;
+  }
+  return true;
+};
+
 /** Repository responsible for Event persistence and querying via Prisma. */
 export class EventRepository implements IEventRepository {
   constructor(private readonly db: PrismaClient = defaultPrisma) {}
@@ -65,43 +98,12 @@ export class EventRepository implements IEventRepository {
   }
 
   async search(filters: EventSearchFilters): Promise<EventRecord[]> {
-    const where: Prisma.EventWhereInput = {};
-
-    if (filters.startDate || filters.endDate) {
-      where.dateTime = {
-        ...(filters.startDate ? { gte: filters.startDate } : {}),
-        ...(filters.endDate ? { lte: filters.endDate } : {}),
-      };
-    }
-
-    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-      where.ticketPrice = {
-        ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
-        ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
-      };
-    }
-
     const candidates = await this.db.event.findMany({
-      where,
+      where: buildEventWhereClause(filters),
       orderBy: { dateTime: 'asc' },
     });
 
-    const nameQuery = filters.name?.toLowerCase();
-    const venueQuery = filters.venue?.toLowerCase();
-    const categoryQuery = filters.category?.toLowerCase();
-
-    return candidates.filter((event) => {
-      if (nameQuery && !event.name.toLowerCase().includes(nameQuery)) {
-        return false;
-      }
-      if (venueQuery && !event.venue.toLowerCase().includes(venueQuery)) {
-        return false;
-      }
-      if (categoryQuery && event.category.toLowerCase() !== categoryQuery) {
-        return false;
-      }
-      return true;
-    });
+    return candidates.filter((event) => matchesTextFilters(event, filters));
   }
 
   async create(data: CreateEventData): Promise<EventRecord> {
