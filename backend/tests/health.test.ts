@@ -1,6 +1,10 @@
+import { Request, Response } from 'express';
 import request from 'supertest';
 import app from '../src/app';
 import { prisma } from '../src/config/prisma';
+import { HealthController } from '../src/controllers/health.controller';
+import { IHealthRepository } from '../src/repositories/health.repository';
+import { HealthService } from '../src/services/health.service';
 
 describe('GET /api/health', () => {
   afterAll(async () => {
@@ -22,5 +26,26 @@ describe('GET /api/health', () => {
       timestamp: expect.any(String),
     });
     expect(Number.isNaN(Date.parse(response.body.timestamp))).toBe(false);
+  });
+
+  it('should return 503 when the database check fails', async () => {
+    const failingRepo: IHealthRepository = {
+      pingDatabase: jest.fn().mockRejectedValue(new Error('DB unreachable')),
+    };
+    const service = new HealthService(failingRepo);
+    const controller = new HealthController(service);
+
+    const statusMock = jest.fn().mockReturnThis();
+    const jsonMock = jest.fn();
+    const res = { status: statusMock, json: jsonMock } as unknown as Response;
+
+    await controller.getHealth({} as Request, res);
+
+    expect(statusMock).toHaveBeenCalledWith(503);
+    expect(jsonMock).toHaveBeenCalledWith({
+      status: 'error',
+      database: 'disconnected',
+      timestamp: expect.any(String),
+    });
   });
 });
