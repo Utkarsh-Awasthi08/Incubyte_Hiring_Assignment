@@ -30,6 +30,19 @@ Configured with **Prisma ORM + SQLite** (`file:./dev.db` for development and `fi
 
 ---
 
+### Repository Structure
+
+```text
+.
+├── backend/       # Express + TypeScript + Prisma (SQLite) REST API & Jest tests
+├── frontend/      # React + Vite + Tailwind CSS SPA & Vitest component tests
+├── prompts/       # Unedited raw AI session transcripts (.jsonl)
+├── README.md      # Project documentation, setup guide, and AI usage reflection
+└── TEST_REPORT.md # Full test suite execution summary and coverage metrics
+```
+
+---
+
 ## Tech Stack
 
 * **Backend**: Node.js, TypeScript, Express 5, Prisma ORM (`sqlite`), `bcrypt`, `jsonwebtoken`, Jest, Supertest
@@ -139,6 +152,13 @@ npm run build         # Runs TypeScript check (tsc --noEmit) and Vite production
 
 See [TEST_REPORT.md](./TEST_REPORT.md) for the complete breakdown of test suites and coverage metrics.
 
+### Test Suite Summary
+
+| Suite | Runner | Files / Suites | Tests Passed | Coverage / Status |
+| --- | --- | --- | --- | --- |
+| Backend API & Services | Jest + Supertest | 10 suites | 102 / 102 | 98.17% statements, 98.10% lines |
+| Frontend UI & Client | Vitest + Testing Library | 6 files | 14 / 14 | `tsc --noEmit && vite build` passed |
+
 ---
 
 ## Screenshots
@@ -180,7 +200,7 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the complete breakdown of test suites
 ### How TDD & Engineering Standards Were Enforced
 * Every backend feature began with failing Jest/Supertest specs committed explicitly as `test(...): ...` (`RED`) before any `src/` implementation existed (`feat(...): ...` `GREEN`), followed by structural cleanup (`refactor(...): ...`).
 * Business rules were kept strictly inside `Services`, isolated behind repository interfaces so unit tests could verify edge cases (like concurrent seat exhaustion and double-cancel prevention) without leaking SQLite details.
-* Every AI-assisted commit includes `Co-authored-by: Antigravity <antigravity@users.noreply.github.com>`, and raw session logs belong unedited inside `prompts/`.
+* Every AI-assisted commit includes `Co-authored-by: Antigravity <antigravity@users.noreply.github.com>`, and the complete, unedited AI session transcripts are archived in [`prompts/`](./prompts/) (`prompts/antigravity-main-session.jsonl` and `prompts/antigravity-browser-subagent.jsonl`, with only local paths, personal email, and unrelated browser cookies redacted).
 
 ### Reflection on AI Impact
-Working with Antigravity accelerated boilerplate generation, TypeScript wiring, and comprehensive edge-case test coverage while keeping architectural control grounded in TDD. Importantly, several subtle real-world bugs were caught early during design and test verification—such as avoiding SQLite-incompatible `mode: 'insensitive'` Prisma filters, ensuring the Axios `401` interceptor ignores `/auth/login` failures so login error banners render properly, and protecting seat decrements with atomic conditional updates inside `$transaction`. Enforcing strict Red-Green-Refactor cycles ensured every generated component was backed by executable tests rather than assumed correctness.
+Working with Antigravity accelerated boilerplate generation, TypeScript wiring, and comprehensive edge-case test coverage while keeping architectural control grounded in TDD. Importantly, several subtle real-world bugs were caught early during design and test verification—such as avoiding SQLite-incompatible `mode: 'insensitive'` Prisma filters, ensuring the Axios `401` interceptor ignores `/auth/login` failures so login error banners render properly, protecting seat decrements with atomic conditional updates inside `$transaction`, and avoiding macOS AirPlay Receiver's port `5000` conflict by running the backend on port `4000`. Enforcing strict Red-Green-Refactor cycles ensured every generated component was backed by executable tests rather than assumed correctness.
