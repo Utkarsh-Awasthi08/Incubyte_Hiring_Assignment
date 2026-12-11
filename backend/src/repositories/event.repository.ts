@@ -42,6 +42,7 @@ export interface IEventRepository {
   search(filters: EventSearchFilters): Promise<EventRecord[]>;
   create(data: CreateEventData): Promise<EventRecord>;
   update(id: string, data: UpdateEventData): Promise<EventRecord>;
+  incrementSeats(id: string, seats: number): Promise<EventRecord>;
   delete(id: string): Promise<void>;
 }
 
@@ -114,6 +115,15 @@ export class EventRepository implements IEventRepository {
     return this.db.event.update({
       where: { id },
       data,
+    });
+  }
+
+  async incrementSeats(id: string, seats: number): Promise<EventRecord> {
+    return this.db.event.update({
+      where: { id },
+      data: {
+        seatsAvailable: { increment: seats },
+      },
     });
   }
 

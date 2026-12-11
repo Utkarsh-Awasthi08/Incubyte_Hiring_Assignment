@@ -1,4 +1,4 @@
-import { ConflictError, NotFoundError } from '../errors/app-error';
+import { BadRequestError, ConflictError, NotFoundError } from '../errors/app-error';
 import {
   EventRecord,
   IEventRepository,
@@ -47,6 +47,15 @@ export class EventService {
   async deleteEvent(id: string): Promise<void> {
     await this.requireEventExists(id);
     await this.eventRepository.delete(id);
+  }
+
+  async addSeats(id: string, rawSeats: unknown): Promise<EventRecord> {
+    if (typeof rawSeats !== 'number' || !Number.isInteger(rawSeats) || rawSeats < 1) {
+      throw new BadRequestError('seats must be a whole number of at least 1');
+    }
+
+    await this.requireEventExists(id);
+    return this.eventRepository.incrementSeats(id, rawSeats);
   }
 
   private async requireEventExists(id: string): Promise<EventRecord> {

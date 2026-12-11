@@ -26,6 +26,7 @@ describe('EventService (Unit Tests)', () => {
       search: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      incrementSeats: jest.fn(),
       delete: jest.fn(),
     };
     eventService = new EventService(mockEventRepo);

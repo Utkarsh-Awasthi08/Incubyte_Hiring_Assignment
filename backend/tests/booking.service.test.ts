@@ -48,7 +48,9 @@ describe('BookingService (Unit Tests)', () => {
 
     mockBookingRepo = {
       findByUserId: jest.fn(),
-      runInTransaction: jest.fn(async (fn) => fn(mockTx)),
+      runInTransaction: jest.fn(
+        async <T>(fn: (tx: BookingTransactionContext) => Promise<T>): Promise<T> => fn(mockTx)
+      ) as unknown as jest.Mocked<IBookingRepository>['runInTransaction'],
     };
 
     bookingService = new BookingService(mockBookingRepo);
