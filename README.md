@@ -77,7 +77,7 @@ cp .env.example .env
 
 Default `.env`:
 ```env
-PORT=5000
+PORT=4000
 NODE_ENV=development
 DATABASE_URL="file:./dev.db"
 JWT_SECRET="replace-with-a-secure-random-secret"
@@ -90,7 +90,7 @@ npx prisma migrate dev
 npm run seed
 ```
 
-Start the backend development server (runs on `http://localhost:5000`):
+Start the backend development server (runs on `http://localhost:4000`):
 
 ```bash
 npm run dev
@@ -106,7 +106,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. Vite proxies `/api` requests automatically to `http://localhost:5000` (configurable via `VITE_API_URL` in `frontend/.env`).
+Open `http://localhost:5173` in your browser. Vite proxies `/api` requests automatically to `http://localhost:4000` (configurable via `VITE_API_URL` in `frontend/.env`).
 
 ### Seeded Test Accounts
 
