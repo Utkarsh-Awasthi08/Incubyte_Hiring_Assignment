@@ -90,18 +90,19 @@ describe('BookingService (Unit Tests)', () => {
   describe('cancelBooking', () => {
     it('cancels CONFIRMED booking atomically and restores seats', async () => {
       const confirmed = sampleBooking({ status: 'CONFIRMED', tickets: 3 });
-      const cancelled = sampleBooking({ status: 'CANCELLED', tickets: 3 });
+      const updatedEvent = sampleEvent({ seatsAvailable: 13 });
 
-      mockTx.findBookingByIdWithEvent
-        .mockResolvedValueOnce(confirmed)
-        .mockResolvedValueOnce(cancelled);
+      mockTx.findBookingByIdWithEvent.mockResolvedValueOnce(confirmed);
       mockTx.markBookingCancelledIfConfirmed.mockResolvedValue(true);
+      mockTx.incrementEventSeats.mockResolvedValue(updatedEvent);
 
       const result = await bookingService.cancelBooking('user-1', 'booking-1');
 
       expect(mockTx.markBookingCancelledIfConfirmed).toHaveBeenCalledWith('booking-1');
       expect(mockTx.incrementEventSeats).toHaveBeenCalledWith('event-1', 3);
+      expect(mockTx.findBookingByIdWithEvent).toHaveBeenCalledTimes(1);
       expect(result.status).toBe('CANCELLED');
+      expect(result.event.seatsAvailable).toBe(13);
     });
 
     it('prevents double-refund if atomic status flip returns false under concurrency', async () => {

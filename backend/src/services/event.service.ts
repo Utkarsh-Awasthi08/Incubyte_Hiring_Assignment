@@ -1,8 +1,9 @@
-import { BadRequestError, ConflictError, NotFoundError } from '../errors/app-error';
+import { ConflictError, NotFoundError } from '../errors/app-error';
 import {
   EventRecord,
   IEventRepository,
 } from '../repositories/event.repository';
+import { parsePositiveInteger } from '../validators/common.validator';
 import {
   CreateEventInput,
   parseCreateEventInput,
@@ -50,12 +51,9 @@ export class EventService {
   }
 
   async addSeats(id: string, rawSeats: unknown): Promise<EventRecord> {
-    if (typeof rawSeats !== 'number' || !Number.isInteger(rawSeats) || rawSeats < 1) {
-      throw new BadRequestError('seats must be a whole number of at least 1');
-    }
-
+    const seats = parsePositiveInteger(rawSeats, 'seats');
     await this.requireEventExists(id);
-    return this.eventRepository.incrementSeats(id, rawSeats);
+    return this.eventRepository.incrementSeats(id, seats);
   }
 
   private async requireEventExists(id: string): Promise<EventRecord> {
