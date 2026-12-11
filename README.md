@@ -36,6 +36,7 @@ Configured with **Prisma ORM + SQLite** (`file:./dev.db` for development and `fi
 .
 ├── backend/       # Express + TypeScript + Prisma (SQLite) REST API & Jest tests
 ├── frontend/      # React + Vite + Tailwind CSS SPA & Vitest component tests
+├── docs/          # Application screenshots (docs/screenshots/)
 ├── prompts/       # Unedited raw AI session transcripts (.jsonl)
 ├── README.md      # Project documentation, setup guide, and AI usage reflection
 └── TEST_REPORT.md # Full test suite execution summary and coverage metrics
@@ -163,24 +164,29 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the complete breakdown of test suites
 
 ## Screenshots
 
-> **Instructions for adding screenshots:**
-> 1. Run both backend (`npm run dev`) and frontend (`npm run dev`), then visit `http://localhost:5173`.
-> 2. Capture screenshots of the flows below and save them into `docs/screenshots/` at the repository root.
-> 3. Uncomment the Markdown image tags below once the files are saved.
-
-* **Login & Register Views** — `docs/screenshots/01-login.png`
-* **Upcoming Events Dashboard & Search Filters** — `docs/screenshots/02-events-dashboard.png`
-* **Booking Modal (Live Price Calculation)** — `docs/screenshots/03-booking-modal.png`
-* **My Bookings & Conditional Cancellation** — `docs/screenshots/04-my-bookings.png`
-* **Admin Panel (CRUD & Add Seats)** — `docs/screenshots/05-admin-panel.png`
-
-<!--
+### 1. Login Screen
 ![Login Screen](docs/screenshots/01-login.png)
+
+### 2. Upcoming Events Dashboard
 ![Upcoming Events Dashboard](docs/screenshots/02-events-dashboard.png)
+
+### 3. Search & Filter Events
+![Filter Events](docs/screenshots/06-filter-events.png)
+
+### 4. Booking Modal (Live Total Price Calculation)
 ![Booking Modal](docs/screenshots/03-booking-modal.png)
+
+### 5. My Bookings & Conditional Cancellation
 ![My Bookings](docs/screenshots/04-my-bookings.png)
+
+### 6. Admin Panel (CRUD & Add Seats)
 ![Admin Panel](docs/screenshots/05-admin-panel.png)
--->
+
+### 7. Duplicate Event Code Validation Error
+![Duplicate Event Codes Validation](docs/screenshots/07-duplicate-event-codes.png)
+
+### 8. Event Deletion Flow
+![Deleted Event](docs/screenshots/08-deleted-event.png)
 
 ---
 
